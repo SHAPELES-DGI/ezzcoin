@@ -355,6 +355,11 @@
 "ovr": 78,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"276706": {
+"name": "Antonio Vergara",
+"ovr": 69,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "276725": {
 "name": "Lorenzo Palmisani",
 "ovr": 69,
@@ -385,6 +390,11 @@
 "ovr": 74,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"278061": {
+"name": "Tidiam Gomis",
+"ovr": 71,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "278326": {
 "name": "Alphadjo Cissè",
 "ovr": 66,
@@ -393,6 +403,11 @@
 "278653": {
 "name": "Paula León Breña",
 "ovr": 70,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"279256": {
+"name": "Théo Zidane",
+"ovr": 65,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "279541": {
@@ -443,6 +458,11 @@
 "73014": {
 "name": "Cornelia Kramer",
 "ovr": 78,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"73296": {
+"name": "Nosa Edward Obaretin",
+"ovr": 68,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "74566": {
@@ -545,6 +565,11 @@
 "ovr": 66,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"82968": {
+"name": "Alysson Edward F. da R. dos Santos",
+"ovr": 70,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "83236": {
 "name": "Jocelin Ta Bi",
 "ovr": 69,
@@ -586,6 +611,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 927,
-"players": 1114
+"photos": 931,
+"players": 1123
 }
