@@ -80,6 +80,16 @@
 "ovr": 77,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"243972": {
+"name": "Jordi Sánchez Ribas",
+"ovr": 64,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"244390": {
+"name": "Marius Bülter",
+"ovr": 74,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "244842": {
 "name": "Evangelos Patoulidis",
 "ovr": 67,
@@ -113,6 +123,11 @@
 "253714": {
 "name": "Samuel Ballet",
 "ovr": 65,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"255150": {
+"name": "Niels Nkounkou",
+"ovr": 72,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "255218": {
@@ -215,6 +230,11 @@
 "ovr": 77,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"266012": {
+"name": "Stefano Marino",
+"ovr": 67,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "266123": {
 "name": "Oliver Provstgaard",
 "ovr": 70,
@@ -243,6 +263,11 @@
 "268703": {
 "name": "Nicolò Cambiaghi",
 "ovr": 76,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"269047": {
+"name": "Zalán Vancsa",
+"ovr": 65,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "269182": {
@@ -278,6 +303,11 @@
 "271132": {
 "name": "Gabriel Silva Vieira",
 "ovr": 74,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"271256": {
+"name": "Steve Ngoura",
+"ovr": 67,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "271839": {
@@ -490,6 +520,11 @@
 "ovr": 75,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"76768": {
+"name": "Ángel Pérez Hidalgo",
+"ovr": 72,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "77033": {
 "name": "William Gomes C. Santos",
 "ovr": 77,
@@ -611,6 +646,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 931,
-"players": 1123
+"photos": 937,
+"players": 1136
 }
