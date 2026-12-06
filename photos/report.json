@@ -50,6 +50,11 @@
 "ovr": 76,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"238545": {
+"name": "Feras Al Brikan",
+"ovr": 73,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "239231": {
 "name": "Marc Cucurella Saseta",
 "ovr": 86,
@@ -103,11 +108,6 @@
 "246641": {
 "name": "Chiamaka Nnadozie",
 "ovr": 85,
-"why": "no Wikidata footballer with this name and a photo"
-},
-"251769": {
-"name": "Giacomo Calò",
-"ovr": 73,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "252468": {
@@ -646,6 +646,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 941,
-"players": 1140
+"photos": 943,
+"players": 1142
 }
