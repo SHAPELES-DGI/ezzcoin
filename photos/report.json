@@ -595,6 +595,11 @@
 "ovr": 67,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"82789": {
+"name": "Abdellah Ouazane",
+"ovr": 66,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "82948": {
 "name": "Flávio Ferreira Gonçalves",
 "ovr": 66,
@@ -613,6 +618,11 @@
 "83510": {
 "name": "Kristian Lonebu",
 "ovr": 65,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"83517": {
+"name": "Izan González Muñoz",
+"ovr": 71,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "84016": {
@@ -646,6 +656,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 943,
-"players": 1142
+"photos": 948,
+"players": 1149
 }
