@@ -230,6 +230,11 @@
 "ovr": 77,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"266010": {
+"name": "Gyan de Regt",
+"ovr": 67,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "266012": {
 "name": "Stefano Marino",
 "ovr": 67,
@@ -520,6 +525,11 @@
 "ovr": 75,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"76282": {
+"name": "Younes Ebnoutalib",
+"ovr": 70,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "76768": {
 "name": "Ángel Pérez Hidalgo",
 "ovr": 72,
@@ -656,6 +666,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 948,
-"players": 1149
+"photos": 950,
+"players": 1153
 }
