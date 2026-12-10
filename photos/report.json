@@ -10,6 +10,11 @@
 "ovr": 62,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"208919": {
+"name": "Ryan Gauld",
+"ovr": 74,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "210035": {
 "name": "Alejandro Grimaldo García",
 "ovr": 85,
@@ -50,9 +55,19 @@
 "ovr": 76,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"238503": {
+"name": "Leo Weinkauf",
+"ovr": 66,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "238545": {
 "name": "Feras Al Brikan",
 "ovr": 73,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"238581": {
+"name": "Rubén Vargas",
+"ovr": 78,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "239231": {
@@ -110,6 +125,11 @@
 "ovr": 85,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"247533": {
+"name": "Julien Boyer",
+"ovr": 66,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "252468": {
 "name": "Al Hassan Touré",
 "ovr": 63,
@@ -148,6 +168,11 @@
 "257484": {
 "name": "Thijs Oosting",
 "ovr": 65,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"257916": {
+"name": "Mika Schroers",
+"ovr": 69,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "257957": {
@@ -313,6 +338,11 @@
 "271256": {
 "name": "Steve Ngoura",
 "ovr": 67,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"271498": {
+"name": "Mats Lemmens",
+"ovr": 65,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "271839": {
@@ -666,6 +696,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 950,
-"players": 1153
+"photos": 960,
+"players": 1169
 }
