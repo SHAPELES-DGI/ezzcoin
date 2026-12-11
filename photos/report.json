@@ -390,11 +390,6 @@
 "ovr": 73,
 "why": "no Wikidata footballer with this name and a photo"
 },
-"274246": {
-"name": "Lewis Miley",
-"ovr": 77,
-"why": "no Wikidata footballer with this name and a photo"
-},
 "275787": {
 "name": "Laura Pérez Martín",
 "ovr": 79,
@@ -696,6 +691,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 960,
-"players": 1169
+"photos": 965,
+"players": 1173
 }
