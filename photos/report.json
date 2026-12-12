@@ -285,6 +285,11 @@
 "ovr": 75,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"267594": {
+"name": "David Jurásek",
+"ovr": 74,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "267974": {
 "name": "Mexx Meerdink",
 "ovr": 74,
@@ -691,6 +696,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 965,
-"players": 1173
+"photos": 967,
+"players": 1176
 }
