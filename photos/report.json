@@ -150,11 +150,6 @@
 "ovr": 72,
 "why": "no Wikidata footballer with this name and a photo"
 },
-"255218": {
-"name": "Víctor Guzmán",
-"ovr": 73,
-"why": "no Wikidata footballer with this name and a photo"
-},
 "256778": {
 "name": "Alexander Lind",
 "ovr": 71,
@@ -203,11 +198,6 @@
 "260404": {
 "name": "Zaid Romero",
 "ovr": 77,
-"why": "no Wikidata footballer with this name and a photo"
-},
-"261249": {
-"name": "Édouard Michut",
-"ovr": 68,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "261861": {
@@ -565,11 +555,6 @@
 "ovr": 77,
 "why": "no Wikidata footballer with this name and a photo"
 },
-"77035": {
-"name": "Tate Johnson",
-"ovr": 69,
-"why": "no Wikidata footballer with this name and a photo"
-},
 "77364": {
 "name": "Soriba Diaoune",
 "ovr": 67,
@@ -675,17 +660,12 @@
 "ovr": 69,
 "why": "no Wikidata footballer with this name and a photo"
 },
-"86857": {
-"name": "Alessandro Longoni",
-"ovr": 65,
-"why": "no Wikidata footballer with this name and a photo"
-},
 "87128": {
 "name": "João Guilherme de Souza Crispim",
 "ovr": 63,
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 973,
+"photos": 980,
 "players": 1179
 }
