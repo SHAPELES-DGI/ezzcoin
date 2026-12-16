@@ -220,11 +220,6 @@
 "ovr": 72,
 "why": "no Wikidata footballer with this name and a photo"
 },
-"262642": {
-"name": "Zeki Amdouni",
-"ovr": 74,
-"why": "no Wikidata footballer with this name and a photo"
-},
 "262906": {
 "name": "Yannik Engelhardt",
 "ovr": 74,
@@ -650,11 +645,6 @@
 "ovr": 70,
 "why": "no Wikidata footballer with this name and a photo"
 },
-"83236": {
-"name": "Jocelin Ta Bi",
-"ovr": 69,
-"why": "no Wikidata footballer with this name and a photo"
-},
 "83510": {
 "name": "Kristian Lonebu",
 "ovr": 65,
@@ -696,6 +686,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 970,
-"players": 1178
+"photos": 973,
+"players": 1179
 }
