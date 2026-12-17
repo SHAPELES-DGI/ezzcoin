@@ -280,6 +280,11 @@
 "ovr": 74,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"268640": {
+"name": "Laurie Cance",
+"ovr": 77,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "268703": {
 "name": "Nicolò Cambiaghi",
 "ovr": 76,
@@ -465,9 +470,19 @@
 "ovr": 59,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"279557": {
+"name": "Mahamadou Nagida",
+"ovr": 70,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "279604": {
 "name": "Mikel Jauregizar Alboniga",
 "ovr": 79,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"70037": {
+"name": "Francis Onyeka",
+"ovr": 70,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "70786": {
@@ -538,6 +553,11 @@
 "76201": {
 "name": "Ella Peddemors",
 "ovr": 75,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"76202": {
+"name": "Ștefan Lefter",
+"ovr": 65,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "76282": {
@@ -666,6 +686,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 980,
-"players": 1179
+"photos": 991,
+"players": 1194
 }
