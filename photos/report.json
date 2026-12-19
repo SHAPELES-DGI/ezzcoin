@@ -215,6 +215,11 @@
 "ovr": 74,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"263324": {
+"name": "Joe Snowdon",
+"ovr": 61,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "263765": {
 "name": "Tom Bischof",
 "ovr": 79,
@@ -686,6 +691,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 993,
-"players": 1196
+"photos": 998,
+"players": 1202
 }
