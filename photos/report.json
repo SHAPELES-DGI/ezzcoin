@@ -120,6 +120,11 @@
 "ovr": 77,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"245694": {
+"name": "Adama Traoré",
+"ovr": 68,
+"why": "2 footballers with this name"
+},
 "246641": {
 "name": "Chiamaka Nnadozie",
 "ovr": 85,
@@ -692,5 +697,5 @@
 }
 },
 "photos": 998,
-"players": 1202
+"players": 1203
 }
