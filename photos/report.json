@@ -10,11 +10,6 @@
 "ovr": 62,
 "why": "no Wikidata footballer with this name and a photo"
 },
-"208919": {
-"name": "Ryan Gauld",
-"ovr": 74,
-"why": "no Wikidata footballer with this name and a photo"
-},
 "210035": {
 "name": "Alejandro Grimaldo García",
 "ovr": 85,
@@ -460,6 +455,11 @@
 "ovr": 71,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"278292": {
+"name": "James McConnell",
+"ovr": 68,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "278326": {
 "name": "Alphadjo Cissè",
 "ovr": 66,
@@ -701,6 +701,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 999,
-"players": 1204
+"photos": 1002,
+"players": 1207
 }
