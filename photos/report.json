@@ -130,6 +130,11 @@
 "ovr": 66,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"248729": {
+"name": "Gustav Isaksen",
+"ovr": 76,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "252468": {
 "name": "Al Hassan Touré",
 "ovr": 63,
@@ -139,6 +144,11 @@
 "name": "Borja Sainz Eguskiza",
 "ovr": 76,
 "why": "no Wikidata footballer with this name and a photo"
+},
+"253130": {
+"name": "Robert Navarro Muñoz",
+"ovr": 76,
+"why": "photo not found on Commons"
 },
 "253714": {
 "name": "Samuel Ballet",
@@ -198,6 +208,11 @@
 "260404": {
 "name": "Zaid Romero",
 "ovr": 77,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"260813": {
+"name": "Giorgi Kochorashvili",
+"ovr": 74,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "261861": {
@@ -425,6 +440,11 @@
 "ovr": 69,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"276862": {
+"name": "Kaja Korošec",
+"ovr": 76,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "276901": {
 "name": "Afonso Bastardo Moreira",
 "ovr": 78,
@@ -493,6 +513,11 @@
 "279604": {
 "name": "Mikel Jauregizar Alboniga",
 "ovr": 79,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"279682": {
+"name": "Adrián Arnuncio Baquerín",
+"ovr": 62,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "70037": {
@@ -701,6 +726,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 1002,
-"players": 1207
+"photos": 1006,
+"players": 1216
 }
