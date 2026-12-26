@@ -245,6 +245,11 @@
 "ovr": 73,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"264490": {
+"name": "Noel López de la Fuente",
+"ovr": 65,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "265057": {
 "name": "Cora Zicai",
 "ovr": 78,
@@ -726,6 +731,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 1006,
-"players": 1216
+"photos": 1012,
+"players": 1223
 }
