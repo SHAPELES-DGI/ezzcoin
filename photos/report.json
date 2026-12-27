@@ -555,11 +555,6 @@
 "ovr": 73,
 "why": "no Wikidata footballer with this name and a photo"
 },
-"72170": {
-"name": "Ilhan Fakili",
-"ovr": 64,
-"why": "no Wikidata footballer with this name and a photo"
-},
 "72340": {
 "name": "Simona Botero",
 "ovr": 70,
@@ -731,6 +726,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 1012,
-"players": 1223
+"photos": 1015,
+"players": 1225
 }
