@@ -350,6 +350,11 @@
 "ovr": 67,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"271061": {
+"name": "Jacques Ekomié",
+"ovr": 73,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "271132": {
 "name": "Gabriel Silva Vieira",
 "ovr": 74,
@@ -570,6 +575,11 @@
 "ovr": 68,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"74443": {
+"name": "Massiré Sylla",
+"ovr": 61,
+"why": "no Wikidata footballer with this name and a photo"
+},
 "74566": {
 "name": "Samuel Mbangula",
 "ovr": 74,
@@ -588,6 +598,16 @@
 "75320": {
 "name": "Ismaëlo Ganiou",
 "ovr": 77,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"75437": {
+"name": "Min Su Kim",
+"ovr": 71,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"75558": {
+"name": "Tommaso Rubino",
+"ovr": 65,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "76201": {
@@ -628,6 +648,11 @@
 "78682": {
 "name": "Svea Stoldt",
 "ovr": 72,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"79284": {
+"name": "Lee Bonis",
+"ovr": 63,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "79525": {
@@ -700,6 +725,11 @@
 "ovr": 71,
 "why": "no Wikidata footballer with this name and a photo"
 },
+"83995": {
+"name": "Luis Fernando Santos Oliveira",
+"ovr": 63,
+"why": "4 footballers with this name"
+},
 "84016": {
 "name": "Ousmane Diabate",
 "ovr": 65,
@@ -708,6 +738,11 @@
 "85833": {
 "name": "Ramiro Árciga",
 "ovr": 70,
+"why": "no Wikidata footballer with this name and a photo"
+},
+"86348": {
+"name": "Matthias Pieklak",
+"ovr": 61,
 "why": "no Wikidata footballer with this name and a photo"
 },
 "86629": {
@@ -726,6 +761,6 @@
 "why": "no Wikidata footballer with this name and a photo"
 }
 },
-"photos": 1016,
-"players": 1226
+"photos": 1025,
+"players": 1242
 }
