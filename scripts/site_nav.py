@@ -20,6 +20,20 @@ def nav_css(up):
     return f'<link rel="stylesheet" href="{up}site-nav.css?v={NAV_V}">'
 
 
+# The shared top bar and theme (ez-pages.css, ez-shell.js), then hints that get Prices and Builders ready
+# before the click (browsers that don't support them ignore them). Goes last in <head>, so its styles win.
+SHELL_V = "2"
+SPECULATE = ('<script type="speculationrules">{"prerender":['
+             '{"where":{"selector_matches":"a[href$=\'prices.html\']:not([aria-current])"},"eagerness":"moderate"},'
+             '{"where":{"selector_matches":"a[href$=\'tools.html\']:not([aria-current])"},"eagerness":"conservative"}],'
+             '"prefetch":[{"where":{"selector_matches":"a[href$=\'tools.html\']:not([aria-current])"},"eagerness":"moderate"}]}</script>')
+
+
+def shell_tags(up):
+    return (f'<link rel="stylesheet" href="{up}ez-pages.css?v={SHELL_V}">'
+            f'<script defer blocking="render" src="{up}ez-shell.js?v={SHELL_V}"></script>' + SPECULATE)
+
+
 def bottom_nav(up, current=None):
     links = "".join(
         f'<a href="{up}{href}"{" aria-current=\"page\"" if key == current else ""}>'

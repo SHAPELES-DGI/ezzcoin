@@ -9,7 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from site_nav import bottom_nav, nav_css  # noqa: E402  (phone tab bar shared with every page)
+from site_nav import bottom_nav, nav_css, shell_tags  # noqa: E402  (phone tab bar shared with every page)
 
 BASE = os.environ.get("EZZ_BASE", "https://ezzcoins.com/")
 BANNER = "<!-- © 2026 Ezzcoins. All rights reserved. Copying or reuse of this code is not permitted. -->"
@@ -49,7 +49,7 @@ def page(*, title, desc, path, up, body, crumbs, schema=(), scripts=(), image=No
             f'<meta property="og:url" content="{e(canon)}"><meta property="og:image" content="{e(image or BASE + "icon-512.png")}"><meta name="theme-color" content="#080d29">'
             f'<link rel="icon" href="{up}favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">'
             f'<link rel="manifest" href="{up}manifest.webmanifest">{FONTS}<link rel="stylesheet" href="{up}p/style.css?v={CSS_V}">'
-            f'<link rel="stylesheet" href="{up}pages.css?v={PAGES_V}">{blocks}{js}{nav_css(up)}{(ADSENSE + f'<script src="{up}ezz-ads.js?v=1" defer></script>') if ads else ''}</head><body class="ez-page has-bnav">'
+            f'<link rel="stylesheet" href="{up}pages.css?v={PAGES_V}">{blocks}{js}{nav_css(up)}{(ADSENSE + f'<script src="{up}ezz-ads.js?v=1" defer></script>') if ads else ''}{shell_tags(up)}</head><body class="ez-page has-bnav">'
             f'<header class="top"><a class="home" href="{up}"><img src="{up}mark.svg" alt="" width="34" height="34"><b>Ezz<span>coins</span></b></a>'
             f'<nav class="nav"><a href="{up}guides/">Guides</a><a href="{up}recap/">Recap</a><a href="{up}prices.html">Prices</a></nav></header>'
             f'<main><div class="crumb">{trail}</div>{body}' + ('<div class="ezz-ad" hidden aria-label="Advertisement"></div>' if ads else '') + '</main>'

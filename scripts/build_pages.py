@@ -21,7 +21,7 @@ from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from meta import meta  # noqa: E402  (same folder)
 from player_details import load as load_details, apply_base
-from site_nav import bottom_nav, nav_css  # noqa: E402  (phone tab bar shared with other pages)
+from site_nav import bottom_nav, nav_css, shell_tags  # noqa: E402  (phone tab bar shared with other pages)
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 BASE = os.environ.get("EZZ_BASE", "https://ezzcoins.com/")
@@ -335,7 +335,7 @@ def head(title, desc, canon, up, image=None, index=False):
             f'<script src="{up}card-img.js?v={CSS_V}"></script><script src="{up}card-art.js?v={CSS_V}" defer></script><script src="{up}market-data.js?v={CSS_V}" defer></script>'
             f'<script src="{up}price-history.js?v={CSS_V}" defer></script><script src="{up}player-tools.js?v={CSS_V}" defer></script>'
             f'<script src="{up}p/chem.js?v={CSS_V}" defer></script><link rel="stylesheet" href="{up}price-history.css?v={CSS_V}">'
-            f'<link rel="manifest" href="{up}manifest.webmanifest">{FONTS}<link rel="stylesheet" href="{up}p/style.css?v={CSS_V}">{nav_css(up)}</head><body class="has-bnav">'
+            f'<link rel="manifest" href="{up}manifest.webmanifest">{FONTS}<link rel="stylesheet" href="{up}p/style.css?v={CSS_V}">{nav_css(up)}{shell_tags(up)}</head><body class="has-bnav">'
             f'<header class="top"><a class="home" href="{up}"><img src="{up}mark.svg" alt="" width="34" height="34"><b>Ezz<span>coins</span></b></a>'
             f'<nav class="nav"><a href="{up}#players">Database</a><a href="{up}p/">All players</a></nav></header>')
 
