@@ -9,7 +9,7 @@
       const id=+row[cols.id],rating=+row[cols.ovr],name=row[cols.name];
       const url=rating>=75?'p/'+S.slug(name)+'-'+id+'/':'';
       routes.set(id,url);
-      byId.set(id,{id,name,full:row[cols.full],rating,position:row[cols.pos],club:row[cols.club],nation:row[cols.nation],version:'Base',type:'base',url});
+      byId.set(id,{id,baseId:id,name,full:row[cols.full],rating,position:row[cols.pos],club:row[cols.club],nation:row[cols.nation],version:'Base',type:'base',url});
     }
     for(const card of specials){
       const key=Number(card.gid||card.fid),id=Number(ids[key]||card.eaId||card.gid);
@@ -22,7 +22,7 @@
       let url=routes.get(id)||(type==='base'?routes.get(baseId):'')||row[ec.url]||'';
       // Only our own page paths and the verified metadata provider are link targets.
       if(url&&!/^p\/[a-z0-9-]+\/$/.test(url)&&!/^https:\/\/www\.fut\.gg\/players\//.test(url))url='';
-      byId.set(id,{...byId.get(id),id,name:row[ec.name],rating:+row[ec.ovr],position:row[ec.pos],club:row[ec.club],nation:row[ec.nation],version,type,url});
+      byId.set(id,{...byId.get(id),id,baseId,name:row[ec.name],rating:+row[ec.ovr],position:row[ec.pos],club:row[ec.club],nation:row[ec.nation],version,type,url});
     }
     for(const row of feed.rows)if(!byId.has(row[0]))byId.set(row[0],{id:row[0],name:'Card details unavailable',rating:null,position:'',club:'',version:'Exact item ID '+row[0],type:'unknown',url:''});
     // A transferred base item's old ID resolves to the new item. Display/export that quote once,

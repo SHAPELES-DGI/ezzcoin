@@ -12,8 +12,7 @@
     return price !== null && ref ? { pct: (price / ref - 1) * 100, ref } : null;
   };
   const changeText = c => c ? (Math.abs(c.pct) < 0.05 ? '0.0%' : (c.pct > 0 ? '▲ +' : '▼ ') + c.pct.toFixed(1) + '%') : '';
-  // Player photo between the name and the rating: the face from the card picture, else the site's own photo,
-  // else the silhouette drawn by the stylesheet.
+  // FC 27 card or portrait from the existing artwork catalogue; otherwise the stylesheet's silhouette.
   let renders = null, photos = null;
   const cardPicture = url => {
     try {
@@ -24,9 +23,10 @@
   };
   function fillPhoto(box) {
     if (!photos || box.firstElementChild) return;
-    const id = Number(box.dataset.id), base = id >= 16777216 ? id % 16777216 : id;
+    const id = Number(box.dataset.id), base = Number(box.dataset.base);
     const art = cardPicture((renders[id] || renders['f:' + id])?.url);
-    const own = photos[base] ? 'photos/' + base + '.jpg' : '';
+    const portrait = photos[id] || photos[base];
+    const own = typeof portrait === 'string' && /^https:\/\/game-assets\.fut\.gg\/[^?#]*\/2027\/player-item\/27-\d+\.[0-9a-f]+\.webp$/.test(portrait) ? portrait : '';
     if (!art && !own) return;
     const img = document.createElement('img');
     img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
@@ -43,7 +43,7 @@
   }, true);
   Promise.all([
     window.EzzcoinsMarket.fetchData('card-renders.json').catch(() => null),
-    fetch('p/photos.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    window.EzzcoinsMarket.fetchData('card-art.json').catch(() => null)
   ]).then(([r, p]) => { renders = r || {}; photos = p || {}; document.querySelectorAll('#results .pphoto').forEach(fillPhoto); });
   const filterIds = ['search', 'platform', 'type', 'minRating', 'maxPrice', 'availability', 'sort'];
   const date = value => new Date(value).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
@@ -81,7 +81,7 @@
       const color = card.rating < 65 ? ' bronze' : card.rating < 75 ? ' silver' : '';
       const c = filtered.changes.get(card.id), dir = !c ? '' : c.pct >= 0.05 ? ' up' : c.pct <= -0.05 ? ' down' : ' flat';
       const chg = c ? `<small class="chg${dir}" title="${escape('About 24 hours ago: ' + number(c.ref) + ' coins')}">${changeText(c)} <span>24h</span></small>` : '';
-      return `<tr><td class="player"><div class="pcell"><div><strong>${name}</strong><small>${escape(card.version)} · ID ${card.id}</small></div><span class="pphoto" data-id="${card.id}" aria-hidden="true"></span></div></td><td>${card.rating ? `<span class="rating${color}">${card.rating}</span>` : '—'}</td><td>${escape(card.position || '—')}</td><td class="club">${escape(card.club || card.nation || '—')}</td><td class="price${price === null ? ' unavailable' : ''}">${price === null ? escape(stateLabel(card, platform)) : number(price) + chg + (quote?.freshness!=='fresh'?`<small class="quote-age">${quote?.freshness==='delayed'?'Delayed quote':'Outdated quote'}</small>`:'')}</td><td><span class="source" title="${escape((quote?.freshness||'Unknown age')+' · '+date(quote?.at||feed.publishedAt[platform]))}">${escape(src)}</span>${graph}</td></tr>`;
+      return `<tr><td class="player"><div class="pcell"><div><strong>${name}</strong><small>${escape(card.version)} · ID ${card.id}</small></div><span class="pphoto" data-id="${card.id}" data-base="${card.baseId || 0}" aria-hidden="true"></span></div></td><td>${card.rating ? `<span class="rating${color}">${card.rating}</span>` : '—'}</td><td>${escape(card.position || '—')}</td><td class="club">${escape(card.club || card.nation || '—')}</td><td class="price${price === null ? ' unavailable' : ''}">${price === null ? escape(stateLabel(card, platform)) : number(price) + chg + (quote?.freshness!=='fresh'?`<small class="quote-age">${quote?.freshness==='delayed'?'Delayed quote':'Outdated quote'}</small>`:'')}</td><td><span class="source" title="${escape((quote?.freshness||'Unknown age')+' · '+date(quote?.at||feed.publishedAt[platform]))}">${escape(src)}</span>${graph}</td></tr>`;
     }).join(''));
     $('results').querySelectorAll('.pphoto:empty').forEach(fillPhoto);
     shown += batch.length;

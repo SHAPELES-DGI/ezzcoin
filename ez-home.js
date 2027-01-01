@@ -142,7 +142,7 @@
     decorate();
   }
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-  let photos = null, names = null, photosAsked = false, artAsked = false;
+  let photosAsked = false, artAsked = false;
   const SIL = '<svg class="pl-sil" viewBox="0 0 96 106" aria-hidden="true"><path d="M48 6c12 0 20 9 20 22 0 8-3 15-8 19v6c3 4 12 6 20 10 9 5 13 14 14 43H2c1-29 5-38 14-43 8-4 17-6 20-10v-6c-5-4-8-11-8-19C28 15 36 6 48 6z"/></svg>';
   const artKey = row => { const id = +row.querySelector('.pl-px')?.dataset.id; return Number.isFinite(id) ? id : null; };
   function tile(row, forcePhoto = false) {
@@ -150,10 +150,9 @@
     const name = row.querySelector('.pl-name b')?.textContent || '';
     const asset = !forcePhoto && art && id != null ? art.get(item, key, special) : null;
     if (asset) return {html: art.html(asset, 'pl-render', name), render: true};
-    // A special card without its own artwork still shows the player. The card list says which photo is theirs;
-    // photos are filed under the base player id.
-    const person = special ? names?.[id]?.ph : id;
-    const photo = photos && photos[person] ? `<img class="pl-photo" src="photos/${person}.jpg" alt="" loading="lazy" decoding="async">` : '';
+    // Use only the existing FC 27 portrait catalogue when a complete card is unavailable.
+    const url = window.EzzcoinsCardArt?.photoUrl(id);
+    const photo = url ? `<img class="pl-photo" src="${esc(url)}" alt="" loading="lazy" decoding="async">` : '';
     return {html: photo || SIL, render: false};
   }
   function decorate() {
@@ -173,11 +172,11 @@
       }
       if (box.dataset.done && box.dataset.done !== 'failed' && !t.render) continue;
       if (box.innerHTML !== t.html) box.innerHTML = t.html;
-      if (box.dataset.done !== 'failed') box.dataset.done = t.render ? 'render' : photos && names ? 'plain' : '';
+      if (box.dataset.done !== 'failed') box.dataset.done = t.render ? 'render' : window.EzzcoinsCardArt?.photosReady ? 'plain' : '';
       row.classList.toggle('has-render', t.render);
     }
   }
-  // A failed card image falls back to the verified local player photograph. If even that photo
+  // A failed card image falls back to the existing FC 27 player portrait. If even that photo
   // is unavailable, restore the rating and silhouette without an empty broken image.
   document.addEventListener('error', event => {
     const img = event.target;
@@ -197,8 +196,7 @@
     decorate();
     if (!photosAsked) {
       photosAsked = true;
-      const load = file => fetch(file).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-      Promise.all([load('p/photos.json'), load('p/cardnames.json')]).then(([p, n]) => { photos = p; names = n; decorate(); });
+      window.EzzcoinsCardArt?.loadPhotos().then(decorate).catch(() => { photosAsked = false; });
     }
     if (!artAsked && window.EzzcoinsCardArt) {
       artAsked = true;

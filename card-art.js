@@ -16,21 +16,27 @@ function html(c,cls="fc-render",name=c.name){if(c.url)return '<img class="'+cls+
  const short=c.name.trim().split(/\s+/).pop(),stats=(c.stats||[]).map((n,i)=>'<span><small>'+["PAC","SHO","PAS","DRI","DEF","PHY"][i]+'</small><b>'+esc(n)+'</b></span>').join("");
  return '<div class="'+cls+' ea-item" role="img" aria-label="'+esc(c.name)+' '+esc(c.ovr)+' '+esc(c.version)+' FC 27 card"><img class="ea-frame" src="'+esc(c.frame)+'" alt=""><img class="ea-face" src="'+esc(c.portrait)+'" alt=""><div class="ea-rating">'+esc(c.ovr)+'<small>'+esc(c.pos)+'</small></div><div class="ea-name">'+esc(short)+'</div><div class="ea-stats">'+stats+'</div><div class="ea-type">'+esc(c.version)+'</div></div>'
 }
-// Use only the site's credited, locally stored player photographs. Special cards require an explicit
-// base-player mapping; never guess a player's identity from a card ID.
-let photosPending;
-function photoRecord(id,photos,names){
+// Reuse the FC 27 player-image URLs already recorded in the site's artwork catalogue.
+// Exact variant images take precedence. Only use a base photo when the catalogue explicitly
+// maps the special card to that player; never substitute a different player.
+let photoPending, photoCatalogue={}, photoIds={}, photoNames={}, photoReady=false;
+const portraitURL=url=>typeof url==="string"&&/^https:\/\/game-assets\.fut\.gg\/[^?#]*\/2027\/player-item\/27-\d+\.[0-9a-f]+\.webp$/.test(url)?url:"";
+function loadPhotos(){
+ if(!photoPending)photoPending=Promise.all([read("card-art.json"),read("card-ids.json"),fetch(new URL("p/cardnames.json",root),{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([p,i,n])=>{
+  photoCatalogue=p||{};photoIds=i||{};photoNames=n||{};photoReady=true;return photoCatalogue;
+ }).catch(e=>{photoPending=null;throw e});
+ return photoPending;
+}
+function photoRecord(id,catalogue=photoCatalogue,mapping=photoIds,names=photoNames){
  const n=Number(id);if(!Number.isSafeInteger(n)||n<=0)return null;
- const person=n>=1e9?Number(names?.[n]?.ph):n;
- if(!Number.isSafeInteger(person)||person<=0||!Object.hasOwn(photos||{},person))return null;
- return {id:person,url:new URL("photos/"+person+".jpg",root).href,credit:photos[person]};
+ const special=n>=1e9,key=special?n-1e9:n,record=special?names[n]:null;
+ const exact=[key,mapping[key],record?.art].map(k=>portraitURL(catalogue[k])).find(Boolean);
+ const base=special?portraitURL(catalogue[record?.ph]):"";
+ const url=exact||base;
+ return url?{id:n,url,exact:Boolean(exact)}:null;
 }
-function playerPhoto(id){
- if(!photosPending)photosPending=Promise.all(["p/photos.json","p/cardnames.json"].map(async file=>{
-  const r=await fetch(new URL(file,root),{cache:"no-cache"});if(!r.ok)throw Error(file);return r.json();
- })).catch(e=>{photosPending=null;throw e});
- return photosPending.then(([photos,names])=>photoRecord(id,photos,names)).catch(()=>null);
-}
+function playerPhoto(id){return loadPhotos().then(()=>photoRecord(id)).catch(()=>null)}
+function photoUrl(id){return photoRecord(id)?.url||""}
 function homeFallback(card){
  card.querySelector(".fc-render")?.remove();
  card.classList.remove("has-card-render");
@@ -57,17 +63,18 @@ document.addEventListener("error",event=>{
 async function addDetailPhoto(){
  const match=location.pathname.match(/-(\d+)(?:\/index\.html)?\/?$/);if(!match)return;
  const side=document.querySelector(".hero .side");if(!side||side.querySelector(".ezz-portrait"))return;
+ const fallback=side.querySelector(".card-fallback .fcard, .fcard.card-xl");
+ const prior=fallback?.querySelector(".fc-photo");
+ // Old generated pages may still contain a real-life image; remove it immediately.
+ if(prior&&!portraitURL(prior.getAttribute("src"))){prior.remove();fallback.classList.remove("has-photo")}
  const photo=await playerPhoto(Number(match[1]));if(!photo||!side.isConnected||side.querySelector(".ezz-portrait"))return;
  const name=document.querySelector("h1")?.textContent.trim()||"Player";
  const figure=document.createElement("figure");figure.className="ezz-portrait";
- const img=document.createElement("img");img.alt="Photo of "+name;img.width=180;img.height=180;img.loading="lazy";img.decoding="async";
- const caption=document.createElement("figcaption");caption.textContent=photo.credit+" · ";
- const link=document.createElement("a");link.href=new URL("p/credits/",root).href;link.textContent="Photo source";caption.append(link);
+ const img=document.createElement("img");img.alt="FC 27 player image of "+name;img.width=180;img.height=180;img.loading="lazy";img.decoding="async";
+ const caption=document.createElement("figcaption");caption.textContent=photo.exact?"FC 27 player image · FUT.GG":"FC 27 base-player image · FUT.GG";
  img.addEventListener("error",()=>figure.remove(),{once:true});figure.append(img,caption);
  side.append(figure);img.src=photo.url;
- // Pre-rendered detail pages may have a remote portrait inside their fallback. Use the credited
- // local photo there too, keeping the card usable if an external image host fails.
- const fallback=side.querySelector(".card-fallback .fcard, .fcard.card-xl");
+ // Keep the fallback card consistent with the exact FC 27 portrait, not a real-life photo.
  if(fallback){
   let face=fallback.querySelector(".fc-photo");
   if(!face){face=document.createElement("img");face.className="fc-photo";face.alt="";face.loading="lazy";face.decoding="async";fallback.prepend(face);}
@@ -91,7 +98,8 @@ const style=document.createElement("style");style.textContent=`
 .ea-type{position:absolute;left:12%;right:12%;top:86%;text-align:center;font-size:3.4cqw;font-weight:bold;z-index:2}
 .card-art.ea-item{width:184px;max-width:100%;height:auto;min-height:0}
 .ezz-portrait{width:184px;max-width:100%;margin:18px auto 0;text-align:left}
-.ezz-portrait img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 18%;border-radius:12px;background:#17223b}
+.pl-art img.pl-photo{object-fit:contain!important;object-position:center bottom!important}
+.ezz-portrait img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;object-position:center bottom;border-radius:12px;background:#17223b}
 .ezz-portrait figcaption{font-size:11px;line-height:1.4;overflow-wrap:anywhere;margin-top:6px;color:var(--muted,#aab5c9)}
 .ezz-portrait a{color:inherit;text-decoration:underline}
 `;document.head.append(style);
@@ -116,7 +124,7 @@ async function repairDetail(){
  current.replaceWith(replacement);
  if(replacement.complete&&replacement.naturalWidth){replacement.hidden=false;if(next?.classList.contains("card-fallback"))next.hidden=true}
 }
-window.EzzcoinsCardArt={load,loadHome,get,html,add,playerPhoto,get full(){return full}};
+window.EzzcoinsCardArt={load,loadHome,get,html,add,playerPhoto,loadPhotos,photoUrl,get photosReady(){return photoReady},get full(){return full}};
 const initDetail=()=>{repairDetail().catch(()=>{});addDetailPhoto().catch(()=>{});};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initDetail,{once:true});else initDetail();
 })();

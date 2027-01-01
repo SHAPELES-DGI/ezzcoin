@@ -332,7 +332,7 @@ def head(title, desc, canon, up, image=None, index=False):
             f'<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
             f'<meta property="og:url" content="{e(canon)}"><meta property="og:image" content="{e(image or BASE + "icon-512.png")}"><meta name="theme-color" content="#080d29">'
             f'<link rel="icon" href="{up}favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">'
-            f'<script src="{up}card-img.js?v={CSS_V}"></script><script src="{up}card-art.js?v=20270101-photos" defer></script><script src="{up}market-data.js?v={CSS_V}" defer></script>'
+            f'<script src="{up}card-img.js?v={CSS_V}"></script><script src="{up}card-art.js?v=20270101-fc27" defer></script><script src="{up}market-data.js?v={CSS_V}" defer></script>'
             f'<script src="{up}price-history.js?v={CSS_V}" defer></script><script src="{up}player-tools.js?v={CSS_V}" defer></script>'
             f'<script src="{up}p/chem.js?v={CSS_V}" defer></script><link rel="stylesheet" href="{up}price-history.css?v={CSS_V}">'
             f'<link rel="manifest" href="{up}manifest.webmanifest">{FONTS}<link rel="stylesheet" href="{up}p/style.css?v={CSS_V}">{nav_css(up)}{shell_tags(up)}</head><body class="has-bnav">'
@@ -605,17 +605,14 @@ def player_page(x, codes, by_club, by_nat, specials_of, credits):
     if natmates:
         more += f'<h2>More from {e(x["nat"])}</h2>' + card_list(natmates, codes, up, lambda y: y["c"])
     script = ""
-    pc = credits.get(str(x["id"]))
-    pimg, pcredit = photo(credits, x["id"], x["n"], up)
-    art_photo = card_art_photo(CARD_ART.get(str(x["id"])), x["n"])
-    if art_photo:
-        pimg = art_photo
+    art_url = CARD_ART.get(str(x["id"])) or CARD_ART.get(str(page_item(x)))
+    pimg = card_art_photo(art_url, x["n"])
     fallback_card = big_card(tier, x["o"], x["p"], x["q"] or x["n"], x["s"], lab, flag(codes, x["nat"], up, True), x["c"], pimg)
     full_art = card_art_image(page_item(x), x["n"], fallback_card)
     style_row = playstyle_row(x.get("pls"))
-    return (head(title, desc, canon, up, BASE + "photos/" + pc["img"] if pc else None, index) +
+    return (head(title, desc, canon, up, art_url, index) +
             f'<main><div class="crumb"><a href="{up}">Ezzcoins</a> › <a href="{up}p/">Player pages</a> › {e(x["n"])}</div>'
-            f'<div class="hero"><div class="side">{full_art}{style_row}{"" if full_art or art_photo else pcredit}</div>'
+            f'<div class="hero"><div class="side">{full_art}{style_row}</div>'
             f'<div><h1>{e(x["n"])}</h1><div class="sub">{x["o"]} {e(x["p"])}' + (f" · {e(where)}" if where else "")
             + (f' · {flag(codes, x["nat"], up)}{e(x["nat"])}' if x["nat"] else "") + '</div>'
             f'<div class="kv">{px}{meta_box(mt, x["o"])}</div>'
@@ -711,17 +708,15 @@ def special_page(x, codes, specials, credits):
               "fit();document.fonts&&document.fonts.ready.then(fit)})()</script>"
               )
     bid = x.get("pid")
-    pc = credits.get(str(bid)) if bid else None
-    pimg, pcredit = photo(credits, bid, x["n"], up)
-    art_photo = card_art_photo(CARD_ART.get(str(x["key"])), x["n"])
-    if art_photo:
-        pimg = art_photo
+    art_url = (CARD_ART.get(str(x["key"])) or CARD_ART.get(str(CARD_IDS.get(str(x["key"]))))
+               or CARD_ART.get(str(bid)))
+    pimg = card_art_photo(art_url, x["n"])
     fallback_card = big_card(card_variant(x["ver"], x["o"], True), x["o"], x["p"], x["cn"], x["s"], lab, flag(codes, x["nat"], up, True), ver, pimg, sig=True)
     full_art = card_art_image(x["key"], x["n"], fallback_card)
     style_row = playstyle_row(x.get("pls"))
-    return (head(title, desc, BASE + "p/" + x["path"], up, BASE + "photos/" + pc["img"] if pc else None, index) +
+    return (head(title, desc, BASE + "p/" + x["path"], up, art_url, index) +
             f'<main><div class="crumb"><a href="{up}">Ezzcoins</a> › <a href="{up}p/">Player pages</a> › {e(x["n"])} ({e(ver)})</div>'
-            f'<div class="hero"><div class="side">{full_art}{style_row}{"" if full_art or art_photo else pcredit}</div>'
+            f'<div class="hero"><div class="side">{full_art}{style_row}</div>'
             f'<div><div class="tag">{e(ver)}</div><h1>{e(x["n"])}</h1><div class="sub">{x["o"]} {e(x["p"])}' + (f" · {e(where)}" if where else "")
             + (f' · {flag(codes, x["nat"], up)}{e(x["nat"])}' if x["nat"] else "") + '</div>'
             f'<div class="kv">{px}{meta_box(mt, x["o"])}</div>'
