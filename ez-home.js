@@ -145,14 +145,14 @@
   let photos = null, names = null, photosAsked = false, artAsked = false;
   const SIL = '<svg class="pl-sil" viewBox="0 0 96 106" aria-hidden="true"><path d="M48 6c12 0 20 9 20 22 0 8-3 15-8 19v6c3 4 12 6 20 10 9 5 13 14 14 43H2c1-29 5-38 14-43 8-4 17-6 20-10v-6c-5-4-8-11-8-19C28 15 36 6 48 6z"/></svg>';
   const artKey = row => { const id = +row.querySelector('.pl-px')?.dataset.id; return Number.isFinite(id) ? id : null; };
-  function tile(row) {
+  function tile(row, forcePhoto = false) {
     const id = artKey(row), special = id >= 1e9, key = special ? id - 1e9 : id, item = ids?.[key] || key;
     const name = row.querySelector('.pl-name b')?.textContent || '';
-    const asset = art && id != null ? art.get(item, key, special) : null;
+    const asset = !forcePhoto && art && id != null ? art.get(item, key, special) : null;
     if (asset) return {html: art.html(asset, 'pl-render', name), render: true};
     // A special card without its own artwork still shows the player. The card list says which photo is theirs;
     // photos are filed under the base player id.
-    const person = names?.[id]?.ph || (special ? (ids?.[key] ? ids[key] % 16777216 : 0) : id);
+    const person = special ? names?.[id]?.ph : id;
     const photo = photos && photos[person] ? `<img class="pl-photo" src="photos/${person}.jpg" alt="" loading="lazy" decoding="async">` : '';
     return {html: photo || SIL, render: false};
   }
@@ -161,8 +161,8 @@
     for (const row of list.querySelectorAll('.pl-row')) {
       const ovr = row.querySelector('.pl-ovr');
       let box = row.querySelector('.pl-art');
-      if (box && box.dataset.done === 'render') continue;
-      const t = tile(row);
+      if (box && ['render','missing-photo'].includes(box.dataset.done)) continue;
+      const t = tile(row, ['failed','missing-photo'].includes(box?.dataset.done));
       if (!box) {
         const link = row.querySelector('a.pl-name');
         box = document.createElement(link ? 'a' : 'div');
@@ -171,12 +171,26 @@
         row.prepend(box);
         row.classList.add(ovr?.classList.contains('sp') ? 'is-special' : ovr?.classList.contains('silver') ? 'is-silver' : ovr?.classList.contains('bronze') ? 'is-bronze' : 'is-gold');
       }
-      if (box.dataset.done && !t.render) continue;
-      box.innerHTML = t.html;
-      box.dataset.done = t.render ? 'render' : photos && names ? 'plain' : '';
+      if (box.dataset.done && box.dataset.done !== 'failed' && !t.render) continue;
+      if (box.innerHTML !== t.html) box.innerHTML = t.html;
+      if (box.dataset.done !== 'failed') box.dataset.done = t.render ? 'render' : photos && names ? 'plain' : '';
       row.classList.toggle('has-render', t.render);
     }
   }
+  // A failed card image falls back to the verified local player photograph. If even that photo
+  // is unavailable, restore the rating and silhouette without an empty broken image.
+  document.addEventListener('error', event => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    const box = img.closest('.pl-art'), row = box?.closest('.pl-row');
+    if (!row) return;
+    if (img.matches('.pl-photo')) {
+      box.innerHTML = SIL; box.dataset.done = 'missing-photo'; row.classList.remove('has-render'); return;
+    }
+    if (!img.matches('.pl-render,.pl-render .ea-frame,.pl-render .ea-face')) return;
+    box.dataset.done = 'failed'; row.classList.remove('has-render');
+    box.innerHTML = tile(row, true).html;
+  }, true);
   // Card art and photo list load the first time the grid has rows to draw.
   function prepare() {
     if (!list.querySelector('.pl-row')) return;

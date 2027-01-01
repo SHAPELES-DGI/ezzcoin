@@ -16,6 +16,65 @@ function html(c,cls="fc-render",name=c.name){if(c.url)return '<img class="'+cls+
  const short=c.name.trim().split(/\s+/).pop(),stats=(c.stats||[]).map((n,i)=>'<span><small>'+["PAC","SHO","PAS","DRI","DEF","PHY"][i]+'</small><b>'+esc(n)+'</b></span>').join("");
  return '<div class="'+cls+' ea-item" role="img" aria-label="'+esc(c.name)+' '+esc(c.ovr)+' '+esc(c.version)+' FC 27 card"><img class="ea-frame" src="'+esc(c.frame)+'" alt=""><img class="ea-face" src="'+esc(c.portrait)+'" alt=""><div class="ea-rating">'+esc(c.ovr)+'<small>'+esc(c.pos)+'</small></div><div class="ea-name">'+esc(short)+'</div><div class="ea-stats">'+stats+'</div><div class="ea-type">'+esc(c.version)+'</div></div>'
 }
+// Use only the site's credited, locally stored player photographs. Special cards require an explicit
+// base-player mapping; never guess a player's identity from a card ID.
+let photosPending;
+function photoRecord(id,photos,names){
+ const n=Number(id);if(!Number.isSafeInteger(n)||n<=0)return null;
+ const person=n>=1e9?Number(names?.[n]?.ph):n;
+ if(!Number.isSafeInteger(person)||person<=0||!Object.hasOwn(photos||{},person))return null;
+ return {id:person,url:new URL("photos/"+person+".jpg",root).href,credit:photos[person]};
+}
+function playerPhoto(id){
+ if(!photosPending)photosPending=Promise.all(["p/photos.json","p/cardnames.json"].map(async file=>{
+  const r=await fetch(new URL(file,root),{cache:"no-cache"});if(!r.ok)throw Error(file);return r.json();
+ })).catch(e=>{photosPending=null;throw e});
+ return photosPending.then(([photos,names])=>photoRecord(id,photos,names)).catch(()=>null);
+}
+function homeFallback(card){
+ card.querySelector(".fc-render")?.remove();
+ card.classList.remove("has-card-render");
+ const existing=card.querySelector(".fc-fallback");
+ if(existing){card.classList.add("no-card-render");return;}
+ playerPhoto(card.dataset.id).then(photo=>{
+  if(!photo||!card.isConnected||card.querySelector(".fc-render,.fc-fallback"))return;
+  const img=document.createElement("img");img.className="fc-fallback";img.alt="";img.loading="lazy";img.decoding="async";
+  img.addEventListener("error",()=>{img.remove();card.classList.remove("no-card-render")},{once:true});
+  card.prepend(img);card.classList.add("no-card-render");img.src=photo.url;
+ });
+}
+// card-img.js handles its local-copy-to-existing-URL retry first. Only the final error reveals
+// the original Ezzcoins layout, so a failed artwork request never hides the player information.
+document.addEventListener("error",event=>{
+ const img=event.target;if(!(img instanceof HTMLImageElement))return;
+ const home=img.closest(".fcard[data-id]");
+ if(!home)return;
+ if(img.classList.contains("fc-fallback")){
+  img.remove();home.classList.remove("no-card-render");return;
+ }
+ if(img.matches(".fc-render,.fc-render .ea-frame,.fc-render .ea-face"))homeFallback(home);
+},true);
+async function addDetailPhoto(){
+ const match=location.pathname.match(/-(\d+)(?:\/index\.html)?\/?$/);if(!match)return;
+ const side=document.querySelector(".hero .side");if(!side||side.querySelector(".ezz-portrait"))return;
+ const photo=await playerPhoto(Number(match[1]));if(!photo||!side.isConnected||side.querySelector(".ezz-portrait"))return;
+ const name=document.querySelector("h1")?.textContent.trim()||"Player";
+ const figure=document.createElement("figure");figure.className="ezz-portrait";
+ const img=document.createElement("img");img.alt="Photo of "+name;img.width=180;img.height=180;img.loading="lazy";img.decoding="async";
+ const caption=document.createElement("figcaption");caption.textContent=photo.credit+" · ";
+ const link=document.createElement("a");link.href=new URL("p/credits/",root).href;link.textContent="Photo source";caption.append(link);
+ img.addEventListener("error",()=>figure.remove(),{once:true});figure.append(img,caption);
+ side.append(figure);img.src=photo.url;
+ // Pre-rendered detail pages may have a remote portrait inside their fallback. Use the credited
+ // local photo there too, keeping the card usable if an external image host fails.
+ const fallback=side.querySelector(".card-fallback .fcard, .fcard.card-xl");
+ if(fallback){
+  let face=fallback.querySelector(".fc-photo");
+  if(!face){face=document.createElement("img");face.className="fc-photo";face.alt="";face.loading="lazy";face.decoding="async";fallback.prepend(face);}
+  face.addEventListener("error",()=>{face.remove();fallback.classList.remove("has-photo")},{once:true});
+  fallback.classList.add("has-photo");face.src=photo.url;
+ }
+}
 const style=document.createElement("style");style.textContent=`
 .fcard.has-card-render{background:transparent!important;box-shadow:none!important;border-radius:0!important}
 .fcard.has-card-render:after,.fcard.has-card-render>.fc-sil,.fcard.has-card-render>.fc-mono,.fcard.has-card-render>.fc-fallback{display:none!important}
@@ -31,10 +90,35 @@ const style=document.createElement("style");style.textContent=`
 .ea-stats small{display:block;font-size:3.8cqw;font-weight:700}.ea-stats b{display:block;font-size:5.8cqw;line-height:1.1}
 .ea-type{position:absolute;left:12%;right:12%;top:86%;text-align:center;font-size:3.4cqw;font-weight:bold;z-index:2}
 .card-art.ea-item{width:184px;max-width:100%;height:auto;min-height:0}
+.ezz-portrait{width:184px;max-width:100%;margin:18px auto 0;text-align:left}
+.ezz-portrait img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 18%;border-radius:12px;background:#17223b}
+.ezz-portrait figcaption{font-size:11px;line-height:1.4;overflow-wrap:anywhere;margin-top:6px;color:var(--muted,#aab5c9)}
+.ezz-portrait a{color:inherit;text-decoration:underline}
 `;document.head.append(style);
-async function repairDetail(){const match=location.pathname.match(/-(\d+)(?:\/index\.html)?\/?$/);if(!match)return;await load();const id=Number(match[1]),special=id>=1e9,key=special?id-1e9:id,c=get(Number(document.getElementById("px")?.dataset.item)||ids[key]||key,key,special);if(!c)return;const current=document.querySelector(".card-art");if(!current)return;const box=document.createElement("div");box.innerHTML=html(c,"card-art");const next=current.nextElementSibling;const replacement=box.firstElementChild;current.replaceWith(replacement);if(next?.classList.contains("card-fallback")){next.hidden=true;if(replacement.tagName==="IMG")replacement.addEventListener("error",()=>{replacement.hidden=true;next.hidden=false;},{once:true})}}
-window.EzzcoinsCardArt={load,loadHome,get,html,add,get full(){return full}};
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>repairDetail().catch(()=>{}),{once:true});else repairDetail().catch(()=>{});
+async function repairDetail(){
+ const match=location.pathname.match(/-(\d+)(?:\/index\.html)?\/?$/);if(!match)return;
+ const current=document.querySelector(".card-art");if(!current)return;
+ // Generated pages already have a complete image and their own fallback. Don't discard it or its
+ // error handler merely because the catalogue has finished loading.
+ if(current.tagName==="IMG")return;
+ await load();
+ const id=Number(match[1]),special=id>=1e9,key=special?id-1e9:id;
+ const c=get(Number(document.getElementById("px")?.dataset.item)||ids[key]||key,key,special);
+ if(!c?.url)return; // keep the existing Ezzcoins-designed fallback for missing artwork
+ const next=current.nextElementSibling,box=document.createElement("div");box.innerHTML=html(c,"card-art");
+ const replacement=box.firstElementChild;replacement.loading="eager";
+ if(next?.classList.contains("card-fallback")){
+  replacement.addEventListener("load",()=>{replacement.hidden=false;next.hidden=true},{once:true});
+  replacement.addEventListener("error",event=>{if(event.defaultPrevented)return;replacement.hidden=true;next.hidden=false;},{once:true});
+  // Show the original layout until the picture has actually loaded.
+  replacement.hidden=true;next.hidden=false;
+ }
+ current.replaceWith(replacement);
+ if(replacement.complete&&replacement.naturalWidth){replacement.hidden=false;if(next?.classList.contains("card-fallback"))next.hidden=true}
+}
+window.EzzcoinsCardArt={load,loadHome,get,html,add,playerPhoto,get full(){return full}};
+const initDetail=()=>{repairDetail().catch(()=>{});addDetailPhoto().catch(()=>{});};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initDetail,{once:true});else initDetail();
 })();
 
 /* Real EA PlayStyle glyphs, sourced from FUT.GG's FC 27 PlayStyle reference. */

@@ -332,7 +332,7 @@ def head(title, desc, canon, up, image=None, index=False):
             f'<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
             f'<meta property="og:url" content="{e(canon)}"><meta property="og:image" content="{e(image or BASE + "icon-512.png")}"><meta name="theme-color" content="#080d29">'
             f'<link rel="icon" href="{up}favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">'
-            f'<script src="{up}card-img.js?v={CSS_V}"></script><script src="{up}card-art.js?v={CSS_V}" defer></script><script src="{up}market-data.js?v={CSS_V}" defer></script>'
+            f'<script src="{up}card-img.js?v={CSS_V}"></script><script src="{up}card-art.js?v=20270101-photos" defer></script><script src="{up}market-data.js?v={CSS_V}" defer></script>'
             f'<script src="{up}price-history.js?v={CSS_V}" defer></script><script src="{up}player-tools.js?v={CSS_V}" defer></script>'
             f'<script src="{up}p/chem.js?v={CSS_V}" defer></script><link rel="stylesheet" href="{up}price-history.css?v={CSS_V}">'
             f'<link rel="manifest" href="{up}manifest.webmanifest">{FONTS}<link rel="stylesheet" href="{up}p/style.css?v={CSS_V}">{nav_css(up)}{shell_tags(up)}</head><body class="has-bnav">'
