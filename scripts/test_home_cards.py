@@ -19,11 +19,12 @@ files = {
     "card-ids.json": {"60": 900},
     "trending.json": {"updatedAt": "2026-10-21T12:00:00Z", "cards": [
         {"name": "Chris Mueller", "ovr": 62, "eaId": 1},
-        {"name": "Theo Hernandez", "ovr": 82, "eaId": 99}]},          # matched by name and rating, not by id
+        {"name": "Theo Hernandez", "ovr": 82, "eaId": 99}, {"name":"Y", "fid":60, "ovr":90}]},          # matched by name and rating, not by id
     "prices.json": {"players": {"4": {"name": "Pau Cubarsí"}}},
     "topprices.json": {"players": {}},
     "newcards.json": {"cards": [{"gid": 50, "eaId": 50, "baseId": 2, "name": "X"}]},
     "legends.json": {"cards": [{"gid": None, "fid": 60, "name": "Y"}]},
+    "card-art.json": {"50":"existing-fc27-portrait", "999":"not-needed"},
     "snapshot.json": {"meta": [{"eaId": 70}]},
 }
 with tempfile.TemporaryDirectory() as tmp:
@@ -36,6 +37,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert {"1", "3", "4", "50", "70", "f:60", "900"} <= out["renders"].keys(), out["renders"].keys()
     assert "99" in out["none"] and "2" in out["none"]  # looked up, no picture: the page must not load the full list for it
     assert out["cols"] == files["players.json"]["cols"]
+    assert out["bundle"] == 2 and out["cardIds"]["60"] == 900
+    assert out["newCards"]["cards"][0]["gid"] == 50 and out["legends"]["cards"][0]["fid"] == 60
+    assert out["portraits"] == {"50":"existing-fc27-portrait"}
     home_cards.main()
     assert json.loads((Path(tmp) / "home-cards.json").read_text())["renders"] == out["renders"]
 print("Home page slice: every player and card picture the first screen looks up")

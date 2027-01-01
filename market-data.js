@@ -65,6 +65,29 @@
     if (available.length) return available[0];
     throw new Error('Market data unavailable');
   }
+  // The homepage has three independent views of the same market snapshot. Share the
+  // network request and its result for a short startup window, but give each view a
+  // separate object because some views add their own derived price fields.
+  const shared = new Map();
+  const SHARE_MS = 12000;
+  function cloneJSON(value) {
+    return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
+  }
+  function fetchSharedData(name) {
+    const previous = shared.get(name);
+    if (previous && (!previous.at || Date.now() - previous.at < SHARE_MS)) return previous.promise.then(cloneJSON);
+    const entry = {at:0,promise:null};
+    entry.promise = fetchData(name).then(value => {
+      entry.at = Date.now();
+      return value;
+    }, error => {
+      if (shared.get(name) === entry) shared.delete(name);
+      throw error;
+    });
+    shared.set(name, entry);
+    return entry.promise.then(cloneJSON);
+  }
+  function clearSharedData() { shared.clear(); }
   function validate(data) {
     if (data?.game !== 'FC 27' || !Array.isArray(data.rows) || data.cols?.join(',') !== 'id,console,pc,consoleState,pcState') throw new Error('Invalid market data');
     if (!Number.isFinite(Date.parse(data.publishedAt?.console)) || !Number.isFinite(Date.parse(data.publishedAt?.pc))) throw new Error('Missing source time');
@@ -109,7 +132,7 @@
     const data = await fetchData('price-history/'+String(Number(id)%64).padStart(2,'0')+'.json');
     return (data.items?.[String(id)]?.[platform] || []).filter(p=>p[0]*1000>=Date.now()-days*86400000);
   }
-  window.EzzcoinsMarket = { load, lookup, validate, fetchData, freshness, history, get lastSuccess(){return loadedAt;} };
+  window.EzzcoinsMarket = { load, lookup, validate, fetchData, fetchSharedData, clearSharedData, freshness, history, get lastSuccess(){return loadedAt;} };
   if (typeof window.setInterval === 'function') window.setInterval(()=>{if(!document.hidden)load(true).catch(()=>{});},60000);
   document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)load(true).catch(()=>{});});
 })();

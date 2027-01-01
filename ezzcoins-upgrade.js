@@ -66,12 +66,14 @@
 
   async function loadData() {
     const names = ['snapshot.json','ledger.json','history.json','market.json'];
-    const results = await Promise.allSettled(names.map(name => window.EzzcoinsMarket.fetchData(name)));
+    const quoteTask = window.EzzcoinsMarket.load(true).catch(() => null);
+    const artworkTask = (!window.ezzWide && window.EzzcoinsCardArt.loadHome ? window.EzzcoinsCardArt.loadHome() : window.EzzcoinsCardArt.load()).catch(() => null);
+    const results = await Promise.allSettled(names.map(name => window.EzzcoinsMarket.fetchSharedData(name)));
     if (results[0].status === 'fulfilled') state.snapshot = results[0].value;
     if (results[1].status === 'fulfilled') state.ledger = results[1].value;
     if (results[2].status === 'fulfilled') state.history = results[2].value;
     if (results[3].status === 'fulfilled') state.pulse = results[3].value;
-    try { state.market = await window.EzzcoinsMarket.load(true); } catch (_) {}
+    const latest = await quoteTask; if (latest) state.market = latest;
     for (const player of state.snapshot?.meta || []) {
       const quote = player.eaId && state.market ? window.EzzcoinsMarket.lookup(state.market, player.eaId) : null;
       player.price = quote?.price ?? null;
@@ -79,7 +81,7 @@
       player.priceSrc = quote?.src;
     }
     // On the home tab only the cards it shows (data/home-cards.json); card-art.js loads the rest if one is missing.
-    try { await (!window.ezzWide && window.EzzcoinsCardArt.loadHome ? window.EzzcoinsCardArt.loadHome() : window.EzzcoinsCardArt.load()); } catch (_) {}
+    await artworkTask;
     return results.slice(0,3).some(r => r.status === 'fulfilled');
   }
 
@@ -630,7 +632,7 @@
       if (e.target.closest('[data-tx-plan]')) showSection('ez-budget');
     });
     $('#refreshBtn')?.addEventListener('click', refresh);
-    setInterval(refresh, 60000);
+    setInterval(() => { if (!document.hidden) refresh(); }, 60000);
     // The drop clock ticks between data refreshes.
     setInterval(() => { if (!document.hidden) $$('[data-ez-drop-clock]').forEach(el => { el.innerHTML = clockHTML(); }); }, 20000);
     document.addEventListener('visibilitychange', () => { if(!document.hidden) refresh(); });

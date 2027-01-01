@@ -2,16 +2,16 @@
 const root=new URL("./",document.currentScript.src);let cards={},ids={},pending,partial=false,full=false,more=null;const known=new Set();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Revalidated by ETag: an unchanged file costs a few bytes. A forced reload reuses data under 5 minutes old.
-async function read(name){const r=await fetch(new URL("data/"+name,root),{cache:"no-cache"});if(!r.ok)throw Error(name);return r.json()}
+async function read(name){if(name==="card-ids.json"&&window.EzzcoinsMarket?.fetchSharedData)return window.EzzcoinsMarket.fetchSharedData(name);const r=await fetch(new URL("data/"+name,root),{cache:"no-cache"});if(!r.ok)throw Error(name);return r.json()}
 let loadedAt=0;
 async function load(force=false){if(force&&Date.now()-loadedAt>3e5)pending=null;if(!pending)pending=Promise.all([read("card-renders.json"),read("card-ids.json")]).then(([a,b])=>{cards=a;ids=b;loadedAt=Date.now();partial=false;full=true;return a}).catch(e=>{pending=null;throw e});return pending}
 // The home page first adds only the pictures its rows show (data/home-cards.json). A card outside that slice
 // loads the full list once, then "ezzcoins:card-art" tells the page to draw its rows again.
-function add(slice){if(full||!slice)return;Object.assign(cards,slice.renders||{});for(const k of Object.keys(slice.renders||{}))known.add(k);for(const k of slice.none||[])known.add(String(k));partial=true}
+function add(slice){if(!slice)return;if(slice.bundle===2&&!photoReady){photoCatalogue={...slice.portraits};photoIds={...slice.cardIds};photoNames={...slice.cardNames};}if(full)return;Object.assign(cards,slice.renders||{});Object.assign(ids,slice.cardIds||{});for(const k of Object.keys(slice.renders||{}))known.add(k);for(const k of slice.none||[])known.add(String(k));partial=true}
 function loadRest(){if(more)return;more=load(true).then(()=>window.dispatchEvent(new CustomEvent("ezzcoins:card-art"))).catch(()=>{more=null})}
 let homeP=null,homeAt=0;
 function loadHome(){if(homeP&&Date.now()-homeAt<3e5)return homeP;homeAt=Date.now();return homeP=read("home-cards.json").then(t=>{add(t);return t}).catch(e=>{homeP=null;throw e})}
-function get(item,key,special=false){const c=cards[String(item)]||(special?cards["f:"+key]:null)||null;if(!c&&partial&&!full&&item!=null&&!known.has(String(item)))loadRest();return c}
+function get(item,key,special=false){const c=cards[String(item)]||cards[String(ids[key])]||(special?cards["f:"+key]:null)||null;if(!c&&partial&&!full&&item!=null&&!known.has(String(item)))loadRest();return c}
 function html(c,cls="fc-render",name=c.name){if(c.url)return '<img class="'+cls+'" src="'+esc(window.EzzCardImg?window.EzzCardImg.local(c.url):c.url)+'" alt="'+esc(name)+' '+esc(c.ovr)+' '+esc(c.version)+' FC 27 card" loading="lazy" decoding="async">';
  const short=c.name.trim().split(/\s+/).pop(),stats=(c.stats||[]).map((n,i)=>'<span><small>'+["PAC","SHO","PAS","DRI","DEF","PHY"][i]+'</small><b>'+esc(n)+'</b></span>').join("");
  return '<div class="'+cls+' ea-item" role="img" aria-label="'+esc(c.name)+' '+esc(c.ovr)+' '+esc(c.version)+' FC 27 card"><img class="ea-frame" src="'+esc(c.frame)+'" alt=""><img class="ea-face" src="'+esc(c.portrait)+'" alt=""><div class="ea-rating">'+esc(c.ovr)+'<small>'+esc(c.pos)+'</small></div><div class="ea-name">'+esc(short)+'</div><div class="ea-stats">'+stats+'</div><div class="ea-type">'+esc(c.version)+'</div></div>'
@@ -35,14 +35,14 @@ function photoRecord(id,catalogue=photoCatalogue,mapping=photoIds,names=photoNam
  const url=exact||base;
  return url?{id:n,url,exact:Boolean(exact)}:null;
 }
-function playerPhoto(id){return loadPhotos().then(()=>photoRecord(id)).catch(()=>null)}
+function playerPhoto(id){const existing=photoRecord(id);return existing?Promise.resolve(existing):loadPhotos().then(()=>photoRecord(id)).catch(()=>null)}
 function photoUrl(id){return photoRecord(id)?.url||""}
 function homeFallback(card){
  card.querySelector(".fc-render")?.remove();
  card.classList.remove("has-card-render");
  const existing=card.querySelector(".fc-fallback");
  if(existing){card.classList.add("no-card-render");return;}
- playerPhoto(card.dataset.id).then(photo=>{
+ (partial&&known.has(String(Number(card.dataset.id)>=1e9?Number(card.dataset.id)-1e9:Number(card.dataset.id)))?Promise.resolve(photoRecord(card.dataset.id)):playerPhoto(card.dataset.id)).then(photo=>{
   if(!photo||!card.isConnected||card.querySelector(".fc-render,.fc-fallback"))return;
   const img=document.createElement("img");img.className="fc-fallback";img.alt="";img.loading="lazy";img.decoding="async";
   img.addEventListener("error",()=>{img.remove();card.classList.remove("no-card-render")},{once:true});

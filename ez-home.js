@@ -200,7 +200,7 @@
     }
     if (!artAsked && window.EzzcoinsCardArt) {
       artAsked = true;
-      Promise.all([window.EzzcoinsMarket.fetchData('card-ids.json').catch(() => ({})), window.EzzcoinsCardArt.load()])
+      Promise.all([window.EzzcoinsMarket.fetchSharedData('card-ids.json').catch(() => ({})), window.EzzcoinsCardArt.load()])
         .then(([c]) => { ids = c; art = window.EzzcoinsCardArt; decorate(); }).catch(() => {});
     }
   }
@@ -210,7 +210,7 @@
 
   /* ---------- data ---------- */
   async function load() {
-    const get = async n => { try { return await window.EzzcoinsMarket.fetchData(n); } catch { return null; } };
+    const get = async n => { try { return await window.EzzcoinsMarket.fetchSharedData(n); } catch { return null; } };
     const [snap, pulse, ledger, tr] = await Promise.all(['snapshot.json', 'market.json', 'ledger.json', 'trending.json'].map(get));
     if (snap) { strip(snap, pulse); floors(snap); calls(snap, ledger); }
     else {
@@ -222,5 +222,5 @@
   }
   ownSource(); sbcMore(); wall(); prepare();
   $('refreshBtn').addEventListener('click', load);
-  load(); setInterval(load, 60000);
+  load(); setInterval(() => { if (!document.hidden) load(); }, 60000);
 })();

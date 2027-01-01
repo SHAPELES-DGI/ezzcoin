@@ -43,44 +43,55 @@ def build():
     trending = read("trending.json", {}).get("cards", [])
     watched = read("prices.json", {}).get("players", {})
     top = read("topprices.json", {}).get("players", {})
-    specials = read("newcards.json", {}).get("cards", []) + read("legends.json", {}).get("cards", [])
+    new = read("newcards.json", {})
+    legends = read("legends.json", {})
+    photos = read("card-art.json", {})
+    try:
+        names_map = json.loads((ROOT / "p" / "cardnames.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        names_map = {}
     if not roster.get("rows") or not renders:
         return None
 
-    # Card picture keys, the way the home page looks them up: the item, the item's card-ids mapping and "f:" + item.
-    items = set()
-    for c in specials:                                         # looked up by "gid", or by FUT.GG "fid"
-        for key in (c.get("gid"), c.get("fid"), c.get("eaId"), c.get("baseId")):
-            if key not in (None, ""):
-                items.add(int(key))
-    for c in trending:
-        if c.get("eaId"):
-            items.add(int(c["eaId"]))
-    for k in watched:
-        items.add(int(k))
-    for c in read("snapshot.json", {}).get("meta", []):        # the desk's cheap meta cards (ezzcoins-upgrade.js)
-        if c.get("eaId"):
-            items.add(int(c["eaId"]))
+    # Keep every possible match for trending cards (including ambiguous matches) rather than
+    # making a new identity decision here. The browser applies its existing exact matching.
+    def card_keys(c):
+        return {int(k) for k in (c.get("gid"), c.get("fid"), c.get("eaId"), c.get("baseId")) if k not in (None, "")}
 
-    # Players the rows can name: the watched ones, trending base cards, and trending matches by FUT.GG id or name.
-    ids = {int(k) for k in watched}
-    want_fids, names = set(), []
-    for c in trending:
+    def similar(a, b):
+        return bool(a and b and (a <= b or b <= a))
+
+    names = [(tokens(c.get("name")), c.get("ovr")) for c in trending]
+    want_fids = {int(f) for c in trending for f in [c.get("fid") if c.get("fid") not in (None, "") else fid_of(c.get("url"))] if f is not None}
+    want_items = {int(k) for c in trending for k in [c.get("eaId")] if k}
+    want_items.update(int(k) - 1000000000 if int(k) >= 1000000000 else int(k) for k in watched)
+    for c in read("snapshot.json", {}).get("meta", []):
         if c.get("eaId"):
-            ids.add(int(c["eaId"]))
-        f = c.get("fid") if c.get("fid") not in (None, "") else fid_of(c.get("url"))
-        if f is not None:
-            want_fids.add(int(f))
-        names.append((tokens(c.get("name")), c.get("ovr")))
+            want_items.add(int(c["eaId"]))
+
+    def relevant(c):
+        return bool(card_keys(c) & (want_items | want_fids)) or any(c.get("ovr") == o and similar(tokens(c.get("name")), t) for t, o in names)
+
+    ranked = sorted(new.get("cards", []), key=lambda c: (str(c.get("added") or ""), int(c.get("ovr") or 0)), reverse=True)
+    first = ranked[:20]
+    chosen_new = first + [c for c in ranked[20:] if relevant(c)]
+    chosen_legends = [c for c in legends.get("cards", []) if relevant(c)]
+    specials = chosen_new + chosen_legends
+    items = set(want_items)
+    for c in specials:
+        items.update(card_keys(c))
+
+    # Players the rows can name: watched cards, trending by exact ID, FUT.GG ID or matching name.
+    ids = {int(k) for k in watched if int(k) < 1000000000} | want_items
     for k, p in top.items():
-        if fid_of(p.get("url")) in want_fids or any(t and (t <= tokens(p.get("name")) or tokens(p.get("name")) <= t) and p.get("ovr") == o for t, o in names):
+        if fid_of(p.get("url")) in want_fids or any(similar(t, tokens(p.get("name"))) for t, _ in names):
             ids.add(int(k))
             items.add(int(k))
     ci = {c: i for i, c in enumerate(roster["cols"])}
     rows = []
     for r in roster["rows"]:
         i, own = r[ci["id"]], tokens(r[ci["name"]]) | tokens(r[ci["full"]] if "full" in ci else "")
-        if i in ids or any(t and (t <= own or own <= t) and r[ci["ovr"]] == o for t, o in names):
+        if i in ids or any(similar(t, own) and r[ci["ovr"]] == o for t, o in names):
             rows.append(r)
             items.add(int(i))
 
@@ -91,8 +102,19 @@ def build():
             keys.add(str(card_ids[str(i)]))
     found = {k: renders[k] for k in sorted(keys) if k in renders}
     checked = sorted(k for k in keys if k not in renders and not k.startswith("f:"))
+    mapped = {str(i): card_ids[str(i)] for i in sorted(items) if str(i) in card_ids}
+    short_names = {str(1000000000 + int(k)): names_map[str(1000000000 + int(k))]
+                   for c in specials for k in [c.get("gid") if c.get("gid") not in (None, "") else c.get("fid")]
+                   if k is not None and str(1000000000 + int(k)) in names_map}
+    photo_keys = {str(i) for i in items} | {str(i) for i in mapped.values()}
+    for c in short_names.values():
+        if isinstance(c, dict):
+            photo_keys.update(str(c[k]) for k in ("art", "ph") if c.get(k))
+    portraits = {k: photos[k] for k in sorted(photo_keys) if k in photos}
     return {"updatedAt": read("trending.json", {}).get("updatedAt") or roster.get("updatedAt"),
-            "cols": roster["cols"], "rows": rows, "renders": found, "none": checked}
+            "cols": roster["cols"], "rows": rows, "renders": found, "none": checked,
+            "bundle": 2, "newCards": {**new, "cards": chosen_new}, "legends": {**legends, "cards": chosen_legends},
+            "cardIds": mapped, "cardNames": short_names, "portraits": portraits}
 
 
 def main():

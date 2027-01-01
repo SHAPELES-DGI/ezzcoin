@@ -72,6 +72,19 @@ vm.createContext(context);vm.runInContext(fs.readFileSync('market-data.js','utf8
   assert.deepEqual(await context.window.EzzcoinsMarket.history(64),[[shard.items['64'].console[0][0],900]]);
   assert(asked.some(u=>u.startsWith('https://raw.githubusercontent.com/SHAPELES-DGI/ezzcoin/history/price-history/00.json?t=')),asked.join(' '));
   assert(!asked.some(u=>u.includes('/main/data/price-history')));
+  // Three independent home views share one request, but never a mutable object.
+  let sharedRequests=0;
+  context.fetch=async()=>{sharedRequests++;return {ok:true,json:async()=>({updatedAt:new Date().toISOString(),meta:[{price:100}]})};};
+  const sharedAPI=context.window.EzzcoinsMarket;
+  const [sa,sb,sc]=await Promise.all([sharedAPI.fetchSharedData('snapshot.json'),sharedAPI.fetchSharedData('snapshot.json'),sharedAPI.fetchSharedData('snapshot.json')]);
+  assert.equal(sharedRequests,1);
+  sa.meta[0].price=999;
+  assert.equal(sb.meta[0].price,100);assert.equal(sc.meta[0].price,100);
+  assert.equal((await sharedAPI.fetchSharedData('snapshot.json')).meta[0].price,100);
+  assert.equal(sharedRequests,1);
+  sharedAPI.clearSharedData();
+  await sharedAPI.fetchSharedData('snapshot.json');assert.equal(sharedRequests,2);
+  console.log('Shared home requests deduplicate while manual refresh and independent data remain intact');
   console.log('Newest snapshot selection, shared quote event and source fallback pass');
   console.log('Live lane: own-server copy first, then GitHub; stale or missing live copies fall back to main-branch copies');
 })().catch(error=>{console.error(error);process.exitCode=1;});
